@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Photosynthesis Rate Lab</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .container {
+            width: 100%;
+            padding: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .lab-card {
+            width: min(100%, 900px);
+            padding: 35px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .description {
+            margin-bottom: 30px;
+            text-align: center;
+            color: #aaaaaa;
+            font-size: 14px;
+        }
+
+        .lab-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .controls,
+        .simulation {
+            padding: 22px;
+            background: #202020;
+            border: 1px solid #353535;
+            border-radius: 12px;
+        }
+
+        .section-title {
+            margin-bottom: 22px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .control-heading label {
+            font-size: 14px;
+            color: #dddddd;
+        }
+
+        .control-heading span {
+            color: #75c9a1;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #48b987;
+            cursor: pointer;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: #888888;
+            font-size: 11px;
+        }
+
+        .simulation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .environment {
+            position: relative;
+            width: 100%;
+            height: 265px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #183b50, #102d3c 70%, #0b2430);
+            border: 1px solid #355466;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .light-beam {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            width: 180px;
+            height: 240px;
+            transform: translateX(-50%);
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 235, 130, 0.35),
+                rgba(255, 235, 130, 0.02)
+            );
+            clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+            transition: opacity 0.3s;
+        }
+
+        .sun {
+            position: absolute;
+            top: 17px;
+            left: 50%;
+            width: 35px;
+            height: 35px;
+            transform: translateX(-50%);
+            background: #ffe58a;
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(255, 225, 100, 0.7);
+            transition: opacity 0.3s;
+        }
+
+        .plant {
+            position: relative;
+            z-index: 2;
+            width: 130px;
+            height: 175px;
+            margin-bottom: 8px;
+        }
+
+        .stem {
+            position: absolute;
+            bottom: 0;
+            left: 63px;
+            width: 5px;
+            height: 145px;
+            background: #55a95e;
+            border-radius: 10px;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 48px;
+            height: 23px;
+            background: #54b96b;
+            border-radius: 100% 0 100% 0;
+            transform-origin: bottom right;
+        }
+
+        .leaf-one {
+            bottom: 35px;
+            left: 18px;
+            transform: rotate(15deg);
+        }
+
+        .leaf-two {
+            bottom: 60px;
+            left: 65px;
+            transform: rotate(75deg) scaleX(-1);
+        }
+
+        .leaf-three {
+            bottom: 85px;
+            left: 15px;
+            transform: rotate(15deg);
+        }
+
+        .leaf-four {
+            bottom: 110px;
+            left: 65px;
+            transform: rotate(75deg) scaleX(-1);
+        }
+
+        .leaf-five {
+            bottom: 135px;
+            left: 43px;
+            width: 40px;
+            transform: rotate(45deg);
+        }
+
+        .bubble {
+            position: absolute;
+            z-index: 3;
+            bottom: 40px;
+            width: 9px;
+            height: 9px;
+            background: rgba(180, 245, 255, 0.55);
+            border: 1px solid rgba(220, 255, 255, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 2.5s linear forwards;
+        }
+
+        @keyframes rise {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0.6);
+            }
+
+            15% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-220px) translateX(20px) scale(1.2);
+            }
+        }
+
+        .water-label {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            z-index: 4;
+            color: #a8d6e5;
+            font-size: 11px;
+        }
+
+        .rate-display {
+            width: 100%;
+            margin-top: 22px;
+            text-align: center;
+        }
+
+        .rate-display p {
+            margin-bottom: 8px;
+            color: #aaaaaa;
+            font-size: 13px;
+        }
+
+        .rate-display h2 {
+            color: #75d6a5;
+            font-size: 38px;
+            font-weight: 600;
+        }
+
+        .rate-bar {
+            width: 100%;
+            height: 9px;
+            margin-top: 15px;
+            overflow: hidden;
+            background: #383838;
+            border-radius: 10px;
+        }
+
+        .rate-fill {
+            width: 0%;
+            height: 100%;
+            background: #48b987;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .bubble-count {
+            margin-top: 15px;
+            color: #cccccc;
+            font-size: 13px;
+        }
+
+        .bubble-count span {
+            color: #75d6a5;
+            font-weight: bold;
+        }
+
+        .explanation {
+            margin-top: 25px;
+            padding: 20px;
+            background: #202020;
+            border: 1px solid #353535;
+            border-radius: 10px;
+        }
+
+        .explanation h2 {
+            margin-bottom: 10px;
+            font-size: 17px;
+            font-weight: 500;
+        }
+
+        .explanation p {
+            color: #aaaaaa;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .reset-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            background: #315fba;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-button:hover {
+            background: #4078df;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 12px;
+            }
+
+            .lab-card {
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .lab-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .controls,
+            .simulation {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+        <div class="lab-card">
+
+            <h1>Photosynthesis Rate Lab</h1>
+
+            <p class="description">
+                Explore how environmental factors affect photosynthesis.
+            </p>
+
+            <div class="lab-layout">
+
+                <section class="controls">
+
+                    <h2 class="section-title">Environmental Controls</h2>
+
+                    <div class="control-group">
+                        <div class="control-heading">
+                            <label for="light">Light Intensity</label>
+                            <span id="lightValue">50%</span>
+                        </div>
+
+                        <input type="range" id="light" min="0" max="100" value="50">
+
+                        <div class="range-labels">
+                            <span>Low</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-heading">
+                            <label for="co2">CO₂ Concentration</label>
+                            <span id="co2Value">400 ppm</span>
+                        </div>
+
+                        <input type="range" id="co2" min="0" max="1000" step="10" value="400">
+
+                        <div class="range-labels">
+                            <span>0 ppm</span>
+                            <span>1000 ppm</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-heading">
+                            <label for="temperature">Temperature</label>
+                            <span id="temperatureValue">25°C</span>
+                        </div>
+
+                        <input type="range" id="temperature" min="0" max="50" value="25">
+
+                        <div class="range-labels">
+                            <span>0°C</span>
+                            <span>50°C</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="simulation">
+
+                    <h2 class="section-title">Live Plant Simulation</h2>
+
+                    <div class="environment" id="environment">
+
+                        <div class="light-beam" id="lightBeam"></div>
+                        <div class="sun" id="sun"></div>
+
+                        <div class="plant">
+                            <div class="stem"></div>
+                            <div class="leaf leaf-one"></div>
+                            <div class="leaf leaf-two"></div>
+                            <div class="leaf leaf-three"></div>
+                            <div class="leaf leaf-four"></div>
+                            <div class="leaf leaf-five"></div>
+                        </div>
+
+                        <span class="water-label">Aquatic Plant</span>
+
+                    </div>
+
+                    <div class="rate-display">
+                        <p>Relative Photosynthesis Rate</p>
+                        <h2 id="rateValue">0%</h2>
+
+                        <div class="rate-bar">
+                            <div class="rate-fill" id="rateFill"></div>
+                        </div>
+
+                        <div class="bubble-count">
+                            Oxygen bubbles: <span id="bubbleCount">0</span>
+                        </div>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <section class="explanation">
+
+                <h2>What's Happening?</h2>
+
+                <p id="explanationText">
+                    Adjust the environmental controls to observe how light,
+                    carbon dioxide and temperature influence photosynthesis.
+                </p>
+
+            </section>
+
+            <button class="reset-button" id="resetButton">
+                Reset Experiment
+            </button>
+
+        </div>
+    </main>
+
+    <script>
+        const light = document.getElementById("light");
+        const co2 = document.getElementById("co2");
+        const temperature = document.getElementById("temperature");
+
+        const lightValue = document.getElementById("lightValue");
+        const co2Value = document.getElementById("co2Value");
+        const temperatureValue = document.getElementById("temperatureValue");
+
+        const rateValue = document.getElementById("rateValue");
+        const rateFill = document.getElementById("rateFill");
+        const bubbleCount = document.getElementById("bubbleCount");
+
+        const environment = document.getElementById("environment");
+        const lightBeam = document.getElementById("lightBeam");
+        const sun = document.getElementById("sun");
+
+        const explanationText = document.getElementById("explanationText");
+
+        let rate = 0;
+        let totalBubbles = 0;
+
+        function calculateRate() {
+            const lightIntensity = Number(light.value);
+            const co2Level = Number(co2.value);
+            const temp = Number(temperature.value);
+
+            const lightFactor = lightIntensity / (lightIntensity + 25);
+
+            const co2Factor = co2Level / (co2Level + 200);
+
+            const temperatureFactor = Math.exp(
+                -0.5 * Math.pow((temp - 25) / 15, 2)
+            );
+
+            const maximumRate =
+                (100 / 125) * (1000 / 1200);
+
+            const calculatedRate =
+                (lightFactor * co2Factor * temperatureFactor / maximumRate) * 100;
+
+            rate = Math.max(0, Math.min(100, calculatedRate));
+        }
+
+        function updateExplanation() {
+            const messages = [];
+
+            if (Number(light.value) < 20) {
+                messages.push("Low light limits the energy available for photosynthesis.");
+            } else if (Number(light.value) > 75) {
+                messages.push("High light intensity provides abundant energy.");
+            } else {
+                messages.push("Light intensity provides a moderate energy supply.");
+            }
+
+            if (Number(co2.value) < 100) {
+                messages.push("Low CO₂ concentration restricts carbon fixation.");
+            } else if (Number(co2.value) > 700) {
+                messages.push("High CO₂ availability supports carbon fixation.");
+            } else {
+                messages.push("CO₂ availability contributes to the current photosynthesis rate.");
+            }
+
+            if (Number(temperature.value) < 10) {
+                messages.push("Low temperature slows enzyme-controlled reactions.");
+            } else if (Number(temperature.value) > 40) {
+                messages.push("High temperature can reduce enzyme activity and photosynthesis.");
+            } else if (Number(temperature.value) >= 20 && Number(temperature.value) <= 30) {
+                messages.push("Temperature is near the model's optimum of 25°C.");
+            } else {
+                messages.push("Temperature affects the activity of photosynthetic enzymes.");
+            }
+
+            explanationText.textContent = messages.join(" ");
+        }
+
+        function updateSimulation() {
+            lightValue.textContent = light.value + "%";
+            co2Value.textContent = co2.value + " ppm";
+            temperatureValue.textContent = temperature.value + "°C";
+
+            calculateRate();
+
+            const displayedRate = Math.round(rate);
+
+            rateValue.textContent = displayedRate + "%";
+            rateFill.style.width = displayedRate + "%";
+
+            lightBeam.style.opacity = light.value / 100;
+            sun.style.opacity = Math.max(0.15, light.value / 100);
+
+            updateExplanation();
+        }
+
+        function createBubble() {
+            if (rate < 1) {
+                return;
+            }
+
+            const bubble = document.createElement("div");
+
+            bubble.className = "bubble";
+
+            const plantPosition = 50 + (Math.random() * 24 - 12);
+
+            bubble.style.left = plantPosition + "%";
+            bubble.style.bottom = (65 + Math.random() * 30) + "px";
+
+            const size = 5 + Math.random() * 7;
+
+            bubble.style.width = size + "px";
+            bubble.style.height = size + "px";
+            bubble.style.animationDuration = (1.8 + Math.random() * 1.2) + "s";
+
+            environment.appendChild(bubble);
+
+            totalBubbles++;
+
+            bubbleCount.textContent = totalBubbles;
+
+            bubble.addEventListener("animationend", function () {
+                bubble.remove();
+            });
+        }
+
+        function resetExperiment() {
+            light.value = 50;
+            co2.value = 400;
+            temperature.value = 25;
+
+            totalBubbles = 0;
+            bubbleCount.textContent = "0";
+
+            document.querySelectorAll(".bubble").forEach(bubble => {
+                bubble.remove();
+            });
+
+            updateSimulation();
+        }
+
+        light.addEventListener("input", updateSimulation);
+        co2.addEventListener("input", updateSimulation);
+        temperature.addEventListener("input", updateSimulation);
+
+        document.getElementById("resetButton").addEventListener("click", resetExperiment);
+
+        setInterval(function () {
+            if (Math.random() < rate / 100) {
+                createBubble();
+            }
+        }, 250);
+
+        updateSimulation();
+    </script>
+
+</body>
+
+</html>
